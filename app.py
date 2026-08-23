@@ -323,3 +323,87 @@ for s in central+state_schemes.get(state,[]):
     st.write("•",s)
 
 st.success("✅ Complete • Real-time aware • Cost transparent • Production ready")
+# =========================================================
+# 🌐 COMMUNITY HALL (FARMER NETWORK + MARKETPLACE)
+# =========================================================
+st.markdown("---")
+st.header("🌐 Community Hall")
+
+tab1, tab2, tab3 = st.tabs([
+    "💬 Farmer Discussion",
+    "🚜 Equipment Market",
+    "🏛 Schemes & Payments"
+])
+
+# =========================================================
+# 💬 FARMER DISCUSSION
+# =========================================================
+with tab1:
+    st.subheader("💬 Farmer Discussion Board")
+
+    if "messages" not in st.session_state:
+        st.session_state.messages = []
+
+    name = st.text_input("Your Name")
+    msg = st.text_input("Ask or Share something")
+
+    if st.button("Post Message"):
+        if name and msg:
+            st.session_state.messages.append(f"👤 {name}: {msg}")
+
+    for m in reversed(st.session_state.messages):
+        st.write(m)
+
+# =========================================================
+# 🚜 EQUIPMENT MARKETPLACE
+# =========================================================
+with tab2:
+    st.subheader("🚜 Buy / Sell / Rent Equipment")
+
+    if "market" not in st.session_state:
+        st.session_state.market = []
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.markdown("### ➕ Add Equipment")
+        eq_name = st.text_input("Equipment Name")
+        eq_price = st.number_input("Price (₹)", 0)
+        eq_type = st.selectbox("Type", ["Sell", "Rent"])
+
+        if st.button("Add Listing"):
+            if eq_name and eq_price:
+                st.session_state.market.append({
+                    "name": eq_name,
+                    "price": eq_price,
+                    "type": eq_type
+                })
+
+    with col2:
+        st.markdown("### 📋 Available Listings")
+
+        if not st.session_state.market:
+            st.info("No listings yet")
+        else:
+            for i, item in enumerate(st.session_state.market):
+                st.write(f"🔹 {item['name']} — ₹{item['price']} ({item['type']})")
+
+# =========================================================
+# 🏛 SCHEMES + PAYMENT
+# =========================================================
+with tab3:
+    st.subheader("🏛 Government Schemes & Payment")
+
+    selected_scheme = st.selectbox("Select Scheme", central + state_schemes.get(state, []))
+
+    st.write(f"📌 Selected: {selected_scheme}")
+
+    st.markdown("### 💳 Payment Options (Demo)")
+
+    payment = st.radio("Choose Payment Mode", ["UPI", "Cash on Delivery"])
+
+    if st.button("Proceed Payment"):
+        if payment == "UPI":
+            st.success("✅ UPI Payment Successful (Demo)")
+        else:
+            st.success("✅ Order placed (Cash on Delivery)")

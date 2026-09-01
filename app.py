@@ -67,14 +67,14 @@ if analyze:
         st.session_state.last_place=place
 
 if not st.session_state.analyzed:
-    st.title("🌾 AI Agri Optimizer")
+    st.title("🌾 AI Intelligent Farming Decision Support System")
     st.info("Enter details and click Analyze")
     st.stop()
 
 lat,lon,address=st.session_state.lat,st.session_state.lon,st.session_state.address
 
 st.markdown(f"""
-<h1 style="text-align:center;">🌾 AI Agri — {place.title()}</h1>
+<h1 style="text-align:center;">🌾 AI Intelligent Farming - {place.title()}</h1>
 <p style="text-align:center;opacity:0.8;">
 Satellite • NDVI • Rainfall • Yield • Cost Intelligence
 </p>

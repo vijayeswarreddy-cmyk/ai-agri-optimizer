@@ -7,21 +7,14 @@ from datetime import datetime, timedelta
 import plotly.express as px
 import numpy as np
 
-# =========================================================
-# PAGE CONFIG
-# =========================================================
 st.set_page_config(
-    page_title="AI Agri Optimizer",
+    page_title="AI Intelligent Farming Decision Support System",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# =========================================================
-# GLOBAL CSS
-# =========================================================
 st.markdown("""
 <style>
-#MainMenu, footer {visibility:hidden;}
 .block-container {padding-top:1rem;}
 
 div[data-testid="metric-container"]{
@@ -32,16 +25,10 @@ div[data-testid="metric-container"]{
 </style>
 """, unsafe_allow_html=True)
 
-# =========================================================
-# SESSION STATE
-# =========================================================
 for k in ["lat","lon","address","map","analyzed","last_place"]:
     if k not in st.session_state:
         st.session_state[k] = None if k!="analyzed" else False
 
-# =========================================================
-# LOCATION (SAFE)
-# =========================================================
 def get_location(place):
     url="https://nominatim.openstreetmap.org/search"
     headers={"User-Agent":"ai-agri"}
@@ -56,9 +43,6 @@ def get_location(place):
         pass
     return 9.9252,78.1198,"Madurai, Tamil Nadu, India"
 
-# =========================================================
-# SIDEBAR
-# =========================================================
 st.sidebar.title("🌾 Farm Details")
 place=st.sidebar.text_input("Village / City / PIN","Madurai")
 crop=st.sidebar.selectbox("Crop",[
@@ -69,9 +53,6 @@ season=st.sidebar.selectbox("Season",["Kharif","Rabi"])
 area=st.sidebar.number_input("Area (acres)",0.25,100.0,1.0)
 analyze=st.sidebar.button("Analyze")
 
-# =========================================================
-# ANALYZE
-# =========================================================
 if analyze:
     lat,lon,address=get_location(place)
     st.session_state.lat=lat
@@ -92,9 +73,6 @@ if not st.session_state.analyzed:
 
 lat,lon,address=st.session_state.lat,st.session_state.lon,st.session_state.address
 
-# =========================================================
-# HEADER
-# =========================================================
 st.markdown(f"""
 <h1 style="text-align:center;">🌾 AI Agri — {place.title()}</h1>
 <p style="text-align:center;opacity:0.8;">
@@ -102,16 +80,10 @@ Satellite • NDVI • Rainfall • Yield • Cost Intelligence
 </p>
 """,unsafe_allow_html=True)
 
-# =========================================================
-# MAP
-# =========================================================
 st.subheader("🗺 Farm Location")
 st.success(address)
 st_folium(st.session_state.map,height=320,key="map",returned_objects=[])
 
-# =========================================================
-# NDVI + TREND
-# =========================================================
 avg_ndvi=None
 ndvi_trend="Stable"
 
@@ -144,9 +116,6 @@ try:
 except:
     st.warning("NDVI data unavailable – using neutral health assumption")
 
-# =========================================================
-# 🌧 RAINFALL ANOMALY → IRRIGATION ADJUSTMENT
-# =========================================================
 irrigation_adjustment=1.0
 rain_status="Normal rainfall"
 
@@ -174,9 +143,6 @@ except:
 st.subheader("🌧 Rainfall Impact")
 st.info(rain_status)
 
-# =========================================================
-# STATE & LABOUR
-# =========================================================
 state=next((s for s in [
     "Tamil Nadu","Andhra Pradesh","Telangana",
     "Karnataka","Kerala","Punjab"
@@ -195,9 +161,6 @@ labour_days={
 
 labour_cost=daily_wage*labour_days*area
 
-# =========================================================
-# INPUT COSTS
-# =========================================================
 seed_cost={
     "Rice":1200,"Wheat":1000,"Maize":1500,"Cotton":2000,
     "Sugarcane":6000,"Banana":8000,"Mango":5000,
@@ -214,9 +177,6 @@ pesticide_cost=(2500 if avg_ndvi and avg_ndvi<0.45 else 1800)*area
 irrigation=3000*area*irrigation_adjustment
 machinery=2000*area
 
-# =========================================================
-# STAGE COST
-# =========================================================
 sowing=seed_cost+labour_cost*0.3
 growth=fertilizer_cost+pesticide_cost+irrigation
 harvest=labour_cost*0.7+machinery
@@ -224,9 +184,6 @@ harvest=labour_cost*0.7+machinery
 total_cost=sowing+growth+harvest
 optimized_cost=total_cost*0.85
 
-# =========================================================
-# YIELD
-# =========================================================
 base_yield={
     "Rice":2400,"Wheat":2200,"Maize":2600,"Cotton":1800,
     "Sugarcane":75000,"Banana":30000,"Mango":12000,
@@ -245,18 +202,12 @@ price={
 revenue=yield_kg*price
 profit=revenue-optimized_cost
 
-# =========================================================
-# METRICS
-# =========================================================
 st.subheader("📊 Yield & Profit")
 c1,c2,c3=st.columns(3)
 c1.metric("Yield (kg)",yield_kg)
 c2.metric("Revenue (₹)",round(revenue,2))
 c3.metric("Optimized Profit (₹)",round(profit,2))
 
-# =========================================================
-# COST CHARTS
-# =========================================================
 st.subheader("📊 Cost Distribution")
 
 cost_df=pd.DataFrame({
@@ -276,9 +227,6 @@ stage_df=pd.DataFrame({
 st.plotly_chart(px.bar(stage_df,x="Stage",y="Cost (₹)",text_auto=True),
                 use_container_width=True)
 
-# =========================================================
-# 🧪 SOIL NPK INFERENCE
-# =========================================================
 base_npk={
     "Rice":(100,45,30),"Wheat":(90,40,25),"Maize":(110,50,35),
     "Cotton":(120,60,40),"Sugarcane":(150,70,60),
@@ -298,9 +246,6 @@ npk_df=pd.DataFrame({
 })
 st.table(npk_df)
 
-# =========================================================
-# GOVERNMENT SCHEMES
-# =========================================================
 st.subheader("🏛 Government Schemes")
 
 central=[
@@ -323,9 +268,6 @@ for s in central+state_schemes.get(state,[]):
     st.write("•",s)
 
 st.success("✅ Complete • Real-time aware • Cost transparent • Production ready")
-# =========================================================
-# 🌐 COMMUNITY HALL (FARMER NETWORK + MARKETPLACE)
-# =========================================================
 st.markdown("---")
 st.header("🌐 Community Hall")
 
@@ -335,9 +277,6 @@ tab1, tab2, tab3 = st.tabs([
     "🏛 Schemes & Payments"
 ])
 
-# =========================================================
-# 💬 FARMER DISCUSSION
-# =========================================================
 with tab1:
     st.subheader("💬 Farmer Discussion Board")
 
@@ -354,9 +293,6 @@ with tab1:
     for m in reversed(st.session_state.messages):
         st.write(m)
 
-# =========================================================
-# 🚜 EQUIPMENT MARKETPLACE
-# =========================================================
 with tab2:
     st.subheader("🚜 Buy / Sell / Rent Equipment")
 
@@ -388,9 +324,6 @@ with tab2:
             for i, item in enumerate(st.session_state.market):
                 st.write(f"🔹 {item['name']} — ₹{item['price']} ({item['type']})")
 
-# =========================================================
-# 🏛 SCHEMES + PAYMENT
-# =========================================================
 with tab3:
     st.subheader("🏛 Government Schemes & Payment")
 
